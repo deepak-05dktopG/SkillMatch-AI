@@ -29,7 +29,7 @@ pip-log.txt
 
 # Ignore the optimized build output (the 'dist' folder)
 # We want the build command to generate files here, but not commit them.
-/frontend/dist
+# /frontend/dist
 
 # Ignore logs
 npm-debug.log*
