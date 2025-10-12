@@ -5,7 +5,7 @@ import { Form, Button, Spinner, Alert } from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
-const API_URL = "https://skillmatch-ai-api.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL;
 
 const COMMON_JOB_ROLES = [
   "Software Engineer",
