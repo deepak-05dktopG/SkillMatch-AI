@@ -1,0 +1,52 @@
+# .gitignore for SkillMatch AI (Root Directory)
+
+# ----------------------------------------------------------------------
+# 1. PYTHON VIRTUAL ENVIRONMENT & DEPENDENCIES
+# ----------------------------------------------------------------------
+# Ignore all venv folders (Python environments)
+/backend/venv
+/backend/venv_final
+/backend/venv_new
+/backend/.venv
+
+# Ignore environment file containing the GEMINI_API_KEY
+/backend/.env
+
+# Ignore Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+pip-log.txt
+
+# ----------------------------------------------------------------------
+# 2. JAVASCRIPT / NODE DEPENDENCIES & BUILD ARTIFACTS
+# ----------------------------------------------------------------------
+# Ignore Node modules
+/frontend/node_modules
+
+# Ignore the optimized build output (the 'dist' folder)
+# We want the build command to generate files here, but not commit them.
+/frontend/dist
+
+# Ignore logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# ----------------------------------------------------------------------
+# 3. OS and IDE Files
+# ----------------------------------------------------------------------
+# VSCode
+.vscode/
+
+# Windows folder thumbnail cache
+Thumbs.db
+
+# macOS files
+.DS_Store
+
+# End of .gitignore
