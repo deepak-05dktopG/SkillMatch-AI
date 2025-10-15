@@ -7,8 +7,6 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool # NEW IMPORT
 
-
-
 # Data validation and file parsing utilities
 from pydantic import BaseModel
 from typing import List, Optional
@@ -40,13 +38,26 @@ if not GEMINI_API_KEY:
 app = FastAPI()
 
 # 3. CORS MIDDLEWARE: Crucial for connecting Frontend and Backend
-# We allow all origins for the prototype. In production, this should be limited.
+
+# We must explicitly list the origins for reliable cross-domain access.
+# [1] http://localhost:5173 is your local dev environment
+# [2] https://yourskillmatch.netlify.app is your LIVE frontend URL (REPLACE THIS)
+# [3] Your Render live URL for the API documentation (optional, but good for testing)
+
+origins = [
+    "http://localhost:5173",  
+    "http://127.0.0.1:5173", # Standard local addresses
+    "https://skill-match-ai.netlify.app", # <-- REPLACE with your actual Netlify/Vercel URL
+    "https://skillmatch-ai-api.onrender.com" # Your own API URL is often needed.
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins (for easy prototype testing)
-    allow_credentials=True, # Allow cookies/auth headers (not used in MVP, but good practice)
-    allow_methods=["*"],  # Allow all HTTP methods (POST, GET, etc.)
-    allow_headers=["*"],  # Allow all headers
+    # Use the explicit list of origins
+    allow_origins=origins,
+    allow_credentials=True, 
+    allow_methods=["*"],  
+    allow_headers=["*"],  
 )
 
 # 4. DATA MODEL: Define the structured output the AI agent MUST adhere to
