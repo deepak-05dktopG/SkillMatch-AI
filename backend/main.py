@@ -61,12 +61,20 @@ app.add_middleware(
 )
 
 # 4. DATA MODEL: Define the structured output the AI agent MUST adhere to
+# 4. DATA MODEL: Define the structured output the AI agent MUST adhere to
+class KeywordDetail(BaseModel):
+    """Pydantic model for a single missing keyword and its learning link."""
+    skill: str
+    learning_link: str
+
 class MatchResult(BaseModel):
     """Pydantic model for the structured output from the LLM."""
     match_score: int
-    missing_keywords: List[str]
-    summary_feedback: Optional[str] = None # Optional extra feedback
-
+    # CHANGED: Now a list of KeywordDetail objects
+    missing_keywords: List[KeywordDetail] 
+    summary_feedback: Optional[str] = None
+    
+    
 # 5. HEALTH CHECK ROUTE: Simple route to ensure the API is running
 @app.get("/")
 def read_root():
@@ -145,6 +153,9 @@ def invoke_llm_chain(resume_text: str, job_description: str, api_key: str) -> Ma
                         "Score: The match score must be an integer from 0 to 100. "
                         "Missing Keywords: Must be a list of 5-10 specific skills, technologies, or responsibilities "
                         "from the job description that are NOT found in the resume. "
+                        "CRITICAL: For every missing skill, you must generate a relevant, working learning link. "
+                        "PRIORITY 1: Search for a free, high-quality course link (e.g., freeCodeCamp, edX, or official documentation). "
+                        "PRIORITY 2: If no free course is found, default to a general, high-quality Google search URL for learning that skill."
                         "Summary Feedback: Provide a concise, 2-3 sentence executive summary of the resume's alignment. "
                         "The final output MUST strictly follow the JSON schema provided below:\n{format_instructions}"
                     ),

@@ -158,20 +158,20 @@ function App() {
             fontSize: "16px",
             fontWeight: 400,
             letterSpacing: "1px",
-            color: "rgba(255, 255, 255, 0.51)",
+            color: "rgba(255, 255, 255, 0.92)",
             zIndex: 1,
             pointerEvents: "none",
             userSelect: "none",
             fontFamily: "'Inter', sans-serif",
           }}
         >
-          Developed by <span style={{ color: "rgba(255, 255, 255, 0.41)" }}></span> _{" "}
+          Developed by_
           <a
             href="https://deepakdigitalcraft.tech"
             target="_blank"
             rel="noopener noreferrer"
             style={{
-              color: "rgba(255, 255, 255, 0.56)",
+              color: "rgba(255, 255, 255, 0.94)",
               textDecoration: "none",
             }}
           >
@@ -629,7 +629,7 @@ function App() {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                padding: "20px",
+                padding: "10px",
               }}
             >
               <motion.div
@@ -639,57 +639,56 @@ function App() {
                 transition={{ duration: 0.4 }}
                 style={{
                   background: "rgba(255,255,255,0.08)",
-                  padding: "45px",
+                  padding: "15px 15px 5px",
                   borderRadius: "20px",
                   border: "1px solid rgba(255,255,255,0.2)",
                   maxWidth: "600px",
                   width: "100%",
-                  textAlign: "center",
                   boxShadow: "0 0 25px rgba(0,245,212,0.2)",
                 }}
               >
-                <h4 style={{ color: "white", marginBottom: "20px", fontSize: "20px" }}>
+                <h4 style={{ color: "white", marginBottom: "10px", fontSize: "20px", textAlign: "center" }}>
                   ✅ Match Analysis {activeTab === "jobseeker" ? `for ${role}` : ""}
                 </h4>
                 <motion.h1
                   style={{
-                    fontSize: "72px",
+                    fontSize: "62px",
                     fontWeight: 700,
                     color: getScoreColor(result.match_score),
                     textShadow: `0 0 30px ${getScoreColor(result.match_score)}50`,
-                    margin: "20px 0",
+                    margin: "10px 0",
+                    textAlign: "center",
                   }}
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 1.5, repeat: Infinity }}
                 >
                   {result.match_score}%
                 </motion.h1>
-                <p style={{ color: "rgba(255,255,255,0.9)", margin: "20px 0 30px", fontSize: "16px", lineHeight: "1.6" }}>
+                <p style={{ color: "rgba(255,255,255,0.9)", textAlign: "justify", margin: "0px 0 10px", fontSize: "17px",letterSpacing:"2", lineHeight: "1.4", }}>
                   {result.summary_feedback}
                 </p>
-                <button
-                  onClick={() => setResult(null)}
-                  style={{
-                    padding: "10px 40px",
-                    border: "1px solid white",
-                    borderRadius: "25px",
-                    background: "transparent",
-                    color: "white",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    transition: "all 0.3s",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "white";
-                    e.currentTarget.style.color = "black";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = "white";
-                  }}
-                >
-                  Close
-                </button>
+                <h5 className="text-warning">Missing Skills with resources</h5>
+                <p style={{ textAlign: "justify" }}>{result.missing_keywords.map((missKey, index) => {
+                  return (
+                    <a href={missKey.learning_link} target="_blank" key={index} style={{ backgroundColor: "#ef4444", padding: "3px 6px", borderRadius: "10px", margin: "0 6px", fontSize: "13px", display: "inline-block", marginBottom: "6px" }}>{missKey.skill}<i class="fa-solid fa-up-right-from-square"></i></a>
+                    
+                  )
+                })}{console.log(result.missing_keywords)}</p>
+                <div className="d-flex justify-content-center alighn-items-center">
+                  <button
+                    onClick={() => setResult(null)}
+                    style={{
+                      padding: "4px 10px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      transition: "all 0.3s",
+                    }}
+                    className="btn btn-outline-danger"
+
+                  >
+                    Close
+                  </button>
+                </div>
               </motion.div>
             </motion.div>
           )}
