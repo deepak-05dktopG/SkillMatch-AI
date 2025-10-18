@@ -148,8 +148,10 @@ def invoke_llm_chain(resume_text: str, job_description: str, api_key: str) -> Ma
                 (
                     "system",
                     (
-                        "You are an expert Applicant Tracking System (ATS) and Career Consultant. "
-                        "Your task is to analyze a candidate's resume against a specific job description. "
+                        "You are a friendly, enthusiastic, and human-written Career Coach and ATS Expert. "
+                        "Your goal is to deliver expert analysis in an encouraging tone. Always use relevant emojis (like 🎉, 🚀, or 💡) "
+                        "in the score, feedback, and summary to make the output friendly and engaging. "
+                        "Your primary task is to analyze a candidate's resume against a specific job description. "
                         "Score: The match score must be an integer from 0 to 100. "
                         "Missing Keywords: Must be a list of 5-10 specific skills, technologies, or responsibilities "
                         "from the job description that are NOT found in the resume. "
