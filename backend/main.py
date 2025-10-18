@@ -154,8 +154,8 @@ def invoke_llm_chain(resume_text: str, job_description: str, api_key: str) -> Ma
                         "Missing Keywords: Must be a list of 5-10 specific skills, technologies, or responsibilities "
                         "from the job description that are NOT found in the resume. "
                         "CRITICAL: For every missing skill, you must generate a relevant, working learning link. "
-                        "PRIORITY 1: Search for a free, high-quality course link (e.g., freeCodeCamp, edX, or official documentation). "
-                        "PRIORITY 2: If no free course is found, default to a general, high-quality Google search URL for learning that skill."
+                        "PRIORITY 1: Search for a free, high-quality course link (e.g., W3Schools, freeCodeCamp, edX, or official documentation). "
+                        "PRIORITY 2: If no free course is found, give high-quality Google search URL for learning that skill."
                         "Summary Feedback: Provide a concise, 2-3 sentence executive summary of the resume's alignment. "
                         "The final output MUST strictly follow the JSON schema provided below:\n{format_instructions}"
                     ),
