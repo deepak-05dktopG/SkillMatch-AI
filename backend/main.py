@@ -86,48 +86,97 @@ def read_root():
 
 # Function to parse .docx files
 def parse_docx(file_content: bytes) -> str:
-    """Extracts text from a DOCX file buffer."""
+    '''Extract text from a DOCX file buffer.
+
+    Args:
+        file_content: Raw bytes of the DOCX file (or a file-like object / path accepted by python-docx).
+
+    Returns:
+        The extracted text, with paragraphs joined by newlines.
+
+    Raises:
+        Exception: If the DOCX content cannot be parsed.
+    '''
     # io.BytesIO treats the raw bytes as a file-like object
-    doc = Document(io.BytesIO(file_content)) 
+    if isinstance(file_content, (bytes, bytearray)):
+        doc = Document(io.BytesIO(bytes(file_content)))
+    else:
+        doc = Document(file_content)
     text = []
     # Loop through each paragraph and join the text
     for paragraph in doc.paragraphs:
         text.append(paragraph.text)
     return '\n'.join(text)
 
-# Function to parse .pdf files
+
 def parse_pdf(file_content: bytes) -> str:
-    """Extracts text from a PDF file buffer."""
-    # pdfplumber reads the PDF data directly from the buffer
-    with pdfplumber.open(io.BytesIO(file_content)) as pdf:
-        text = [page.extract_text() for page in pdf.pages if page.extract_text()]
+    '''Extract text from a PDF file buffer.
+
+    Args:
+        file_content: Raw bytes of the PDF file (or a file-like object / path accepted by pdfplumber).
+
+    Returns:
+        The extracted text, with pages joined by newlines. Pages with no extractable text are skipped.
+
+    Raises:
+        Exception: If the PDF content cannot be parsed.
+    '''
+    import pdfplumber
+    if isinstance(file_content, (bytes, bytearray)):
+        source = io.BytesIO(bytes(file_content))
+    else:
+        source = file_content
+    text = []
+    with pdfplumber.open(source) as pdf:
+        for page in pdf.pages:
+            page_text = page.extract_text()
+            if page_text:
+                text.append(page_text)
     return '\n'.join(text)
 
-# Function to route the file content to the correct parser
+
 def extract_text_from_file(file: UploadFile) -> str:
-    """Reads the uploaded file and routes it to the correct parser."""
+    '''Extract text from an uploaded resume file (PDF or DOCX).
+
+    This is the main resume parsing entry point: it reads the uploaded file, dispatches to parse_pdf or parse_docx based on the filename extension, and returns the plain text for downstream LLM analysis.
+
+    Args:
+        file: The uploaded resume file (FastAPI UploadFile, typically PDF or DOCX).
+
+    Returns:
+        The extracted plain text of the resume.
+
+    Raises:
+        HTTPException: 400 if the file type is unsupported, or 422 if text extraction fails.
+    '''
+    filename = getattr(file, 'filename', '') or ''
+    content_type = getattr(file, 'content_type', '') or ''
+    # Read the raw file content into memory (synchronous I/O; callers should use run_in_threadpool)
+    if hasattr(file, 'file') and hasattr(file.file, 'read'):
+        file_content = file.file.read()
+        try:
+            file.file.seek(0)
+        except Exception:
+            pass
+    elif hasattr(file, 'read'):
+        file_content = file.read()
+    elif isinstance(file, (bytes, bytearray)):
+        file_content = bytes(file)
+    else:
+        raise HTTPException(status_code=400, detail='Unsupported file type. Please upload a PDF or DOCX file.')
+    name = filename.lower()
     try:
-        # Read the file content as raw bytes
-        file_content = file.file.read() 
-        
-        # Check the filename extension to determine the parser
-        if file.filename.endswith(".pdf"):
+        if name.endswith('.pdf') or 'pdf' in content_type:
             return parse_pdf(file_content)
-        elif file.filename.endswith(".docx"):
+        elif name.endswith('.docx') or 'wordprocessingml' in content_type or 'msword' in content_type:
             return parse_docx(file_content)
         else:
-            # Raise a 400 error if the file type is not supported
-            raise HTTPException(
-                status_code=400,
-                detail="Unsupported file type. Please upload a PDF or DOCX."
-            )
+            raise HTTPException(status_code=400, detail='Unsupported file type. Please upload a PDF or DOCX file.')
+    except HTTPException:
+        raise
     except Exception as e:
-        # Catch any parsing errors and return a 500
-        print(f"File parsing error: {e}")
-        raise HTTPException(status_code=500, detail=f"Could not process file: {e}")
+        raise HTTPException(status_code=422, detail=f'Failed to extract text from file: {e}')
 
-
-# In backend/main.py, add this function somewhere outside the main endpoint:
 
 def invoke_llm_chain(resume_text: str, job_description: str, api_key: str) -> MatchResult:
     """Synchronous function to run the LangChain logic."""
