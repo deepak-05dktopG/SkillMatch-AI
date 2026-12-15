@@ -81,26 +81,49 @@ SkillMatch-AI/
 ```
 
 ### 🚀 Backend Setup (FastAPI)
-```
+
+**1. Install dependencies:**
+
+```bash
 cd backend
 python -m venv venv
-venv\Scripts\activate  # (or source venv/bin/activate for Mac/Linux)
+venv\Scripts\activate  # Windows (Mac/Linux: source venv/bin/activate)
 pip install -r requirements.txt
-uvicorn main:app --reload
-🧩 Dependencies
-fastapi
-uvicorn
-langchain
-langchain-google-genai
-pydantic
-pdfplumber
-python-docx
-🌐 Environment Variables (Render)
-GEMINI_API_KEY=your_api_key_here
-⚙️ API Endpoints
-POST /api/match   → Upload resume & get match analysis
-GET  /health      → Server status check
 ```
+
+**2. Configure environment variables (required):**
+
+Create `backend/.env` in the `backend/` directory (copy the template: `cp .env.example .env` on Mac/Linux, `copy .env.example .env` on Windows) and fill in your key. Never commit the real `.env` file:
+
+```env
+# Required: Google Gemini API key read by the backend (backend/main.py via LangChain)
+# Get a key at https://aistudio.google.com/app/apikey
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Optional locally — port the server listens on (defaults to 8000; Render sets PORT automatically)
+# PORT=8000
+```
+
+| Variable | Required | Where to set | Description |
+| --- | --- | --- | --- |
+| `GEMINI_API_KEY` | Yes | `backend/.env` locally; Render dashboard → Environment for the deployed backend | API key for Google Gemini (`gemini-2.5-flash`). Without it the `POST /api/match` AI analysis will fail. |
+| `PORT` | No | Set automatically by Render in production; only set in `backend/.env` locally for a custom port | Port uvicorn listens on. |
+
+> On Render, set `GEMINI_API_KEY` in the service Environment settings (not in code) and redeploy after changing it.
+
+**3. Run the server:**
+
+```bash
+uvicorn main:app --reload
+```
+
+The backend runs at `http://localhost:8000` by default.
+
+🧩 Dependencies: fastapi, uvicorn, langchain, langchain-google-genai, pydantic, pdfplumber, python-docx
+
+⚙️ API Endpoints
+- `POST /api/match` → Upload resume & get match analysis
+- `GET  /health` → Server status check
 ---
 
 ### 🎨 Frontend Setup (React + Vite)
