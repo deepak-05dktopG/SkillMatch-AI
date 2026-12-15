@@ -68,62 +68,104 @@ SkillMatch-AI/
 │   ├── models/                # Pydantic schemas
 │   ├── utils/                 # Resume parsing functions
 │   ├── requirements.txt
+│   ├── .env.example           # Copy to .env and set GEMINI_API_KEY
 │   └── ...
 │
 ├── frontend/
 │   ├── src/                   # React components
 │   ├── public/                # Static assets
-│   ├── .env                   # API URL config
+│   ├── .env.example           # Copy to .env and set VITE_API_URL
 │   ├── vite.config.js
 │   └── package.json
 │
 └── README.md
 ```
 
+### 🔑 Required Environment Variables (at a glance)
+
+| Variable | Used by | Required | Local example | Production |
+| --- | --- | --- | --- | --- |
+| `GEMINI_API_KEY` | Backend (FastAPI / Gemini) | Yes | `GEMINI_API_KEY=your_api_key_here` in `backend/.env` | Set in Render dashboard (Backend service → Environment) |
+| `VITE_API_URL` | Frontend (React + Vite) | Yes | `VITE_API_URL=http://localhost:8000` in `frontend/.env` | Set in Netlify dashboard to `https://skillmatch-ai-api.onrender.com` |
+
+> Never commit a real `.env` file or API key. Commit only `.env.example` with placeholder values. Restart the backend after changing `backend/.env`, and restart/rebuild the frontend after changing `frontend/.env` (Vite reads env vars at startup/build time).
+
 ### 🚀 Backend Setup (FastAPI)
-```
+
+```bash
 cd backend
 python -m venv venv
-venv\Scripts\activate  # (or source venv/bin/activate for Mac/Linux)
+venv\Scripts\activate  # Windows — or: source venv/bin/activate (Mac/Linux)
 pip install -r requirements.txt
-uvicorn main:app --reload
-🧩 Dependencies
-fastapi
-uvicorn
-langchain
-langchain-google-genai
-pydantic
-pdfplumber
-python-docx
-🌐 Environment Variables (Render)
-GEMINI_API_KEY=your_api_key_here
-⚙️ API Endpoints
-POST /api/match   → Upload resume & get match analysis
-GET  /health      → Server status check
 ```
+
+Create `backend/.env` (copy the example, then fill in your key):
+
+```bash
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
+```
+
+```ini
+# backend/.env
+GEMINI_API_KEY=your_api_key_here
+```
+
+- `GEMINI_API_KEY` (**required**) — Google Gemini API key used by the backend to call the AI model. Get one at https://aistudio.google.com/app/apikey . Without it the `/api/match` endpoint cannot run.
+- `PORT` (optional, production only) — Render injects `PORT` automatically; locally just pass `--port 8000` to uvicorn as shown below.
+
+Run the backend:
+
+```bash
+uvicorn main:app --reload --port 8000
+```
+
+🧩 Dependencies: `fastapi`, `uvicorn`, `langchain`, `langchain-google-genai`, `pydantic`, `pdfplumber`, `python-docx` (see `backend/requirements.txt`).
+
+⚙️ API Endpoints
+
+- `POST /api/match` → Upload resume & get match analysis
+- `GET  /health` → Server status check
+
 ---
 
 ### 🎨 Frontend Setup (React + Vite)
-```
+
+```bash
 cd frontend
 npm install
-🧾 Create .env file in frontend:
-VITE_API_URL= your backend api
-▶️ Run the app:
-nom run dev
-⚙️ Dependencies
-react, react-dom, axios, bootstrap, framer-motion
-
 ```
+
+Create `frontend/.env` (copy the example, then point it at your backend):
+
+```bash
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
+```
+
+```ini
+# frontend/.env — local development
+VITE_API_URL=http://localhost:8000
+```
+
+- `VITE_API_URL` (**required**) — Base URL of the FastAPI backend, with no trailing slash. Use `http://localhost:8000` for local development and `https://skillmatch-ai-api.onrender.com` for the deployed site. Only variables prefixed with `VITE_` are exposed to the browser, so never put secrets (such as `GEMINI_API_KEY`) in the frontend `.env`.
+
+Run the app:
+
+```bash
+npm run dev
+```
+
+⚙️ Dependencies: `react`, `react-dom`, `axios`, `bootstrap`, `framer-motion` (see `frontend/package.json`).
+
 ---
-### 🌐 Deployment
-```
-| Platform       | Purpose  | URL                                                                              |
-| -------------- | -------- | -------------------------------------------------------------------------------- |
-| 💻 **Netlify** | Frontend | [https://skillmatch-ai.netlify.app](https://skillmatch-ai.netlify.app)           |
-| ⚙️ **Render**  | Backend  |                                                                                  |
 
-```
+### 🌐 Deployment
+
+| Platform | Purpose | URL | Environment variables |
+| --- | --- | --- | --- |
+| 💻 **Netlify** | Frontend | [https://skillmatch-ai.netlify.app](https://skillmatch-ai.netlify.app) | `VITE_API_URL=https://skillmatch-ai-api.onrender.com` |
+| ⚙️ **Render** | Backend | [https://skillmatch-ai-api.onrender.com](https://skillmatch-ai-api.onrender.com) | `GEMINI_API_KEY=<your_gemini_api_key>` |
+
+Set the variables above in the Render/Netlify dashboards (not in a committed `.env`), then redeploy/rebuild so the new values take effect — especially for `VITE_API_URL`, which Vite embeds at build time.
 ---
 ### 📦 Requirement  
 ```
@@ -160,7 +202,3 @@ Git
 <p align="center">
  ⭐ If you found this project helpful, don’t forget to **star the repo** and support my journey!  
 </p>
-
-
-
-
