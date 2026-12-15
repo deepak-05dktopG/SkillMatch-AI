@@ -86,9 +86,31 @@ def read_root():
 
 # Function to parse .docx files
 def parse_docx(file_content: bytes) -> str:
-    """Extracts text from a DOCX file buffer."""
+    """Extract text from a DOCX resume file.
+
+    Parses the raw bytes of a ``.docx`` file using ``python-docx`` and
+    joins the text of every paragraph into a single string. This is
+    part of the resume parsing pipeline (used via
+    ``extract_text_from_file``) before the extracted text is passed
+    to the LLM matching chain in ``resume_match_agent``.
+
+    Args:
+        file_content: Raw bytes of the uploaded DOCX resume file,
+            as read from the ``UploadFile`` in the request.
+
+    Returns:
+        The extracted resume text, with paragraph texts joined by
+        newline characters. Returns an empty string if the document
+        contains no paragraphs.
+
+    Raises:
+        Exception: Propagated from ``python-docx`` if ``file_content``
+            is not a valid DOCX file. Callers are expected to handle
+            this (e.g. ``resume_match_agent`` converts it to an
+            HTTP 500 response).
+    """
     # io.BytesIO treats the raw bytes as a file-like object
-    doc = Document(io.BytesIO(file_content)) 
+    doc = Document(io.BytesIO(file_content))
     text = []
     # Loop through each paragraph and join the text
     for paragraph in doc.paragraphs:
