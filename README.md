@@ -81,40 +81,73 @@ SkillMatch-AI/
 ```
 
 ### 🚀 Backend Setup (FastAPI)
-```
+
+```bash
 cd backend
 python -m venv venv
-venv\Scripts\activate  # (or source venv/bin/activate for Mac/Linux)
+venv\Scripts\activate  # Windows
+# source venv/bin/activate  # macOS/Linux
 pip install -r requirements.txt
-uvicorn main:app --reload
-🧩 Dependencies
-fastapi
-uvicorn
-langchain
-langchain-google-genai
-pydantic
-pdfplumber
-python-docx
-🌐 Environment Variables (Render)
-GEMINI_API_KEY=your_api_key_here
-⚙️ API Endpoints
-POST /api/match   → Upload resume & get match analysis
-GET  /health      → Server status check
 ```
+
+#### Backend environment variables (required)
+
+Create a `.env` file in `backend/` (see `backend/.env.example`); never commit it:
+
+```env
+# Required: Google Gemini API key from https://aistudio.google.com/app/apikey
+GEMINI_API_KEY=your_api_key_here
+# Optional locally: Render sets PORT automatically (see backend/Procfile); locally uvicorn defaults to 8000.
+# PORT=8000
+```
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Yes | API key for Google Gemini via LangChain (`langchain-google-genai`). Required for `POST /api/match`; get a key at https://aistudio.google.com/app/apikey |
+| `PORT` | No (deployment) | Port bound on Render via `backend/Procfile`: `uvicorn main:app --host 0.0.0.0 --port $PORT`. Leave unset locally and use `--reload` (defaults to 8000). |
+
+On Render, set `GEMINI_API_KEY` in the service Environment settings instead of using a `.env` file.
+
+```bash
+uvicorn main:app --reload  # http://localhost:8000
+```
+
+🧩 Dependencies: `fastapi`, `uvicorn`, `langchain`, `langchain-google-genai`, `pydantic`, `pdfplumber`, `python-docx`
+
+⚙️ API Endpoints
+
+- `POST /api/match` → Upload resume & get match analysis
+- `GET /health` → Server status check
+
 ---
 
 ### 🎨 Frontend Setup (React + Vite)
-```
+
+```bash
 cd frontend
 npm install
-🧾 Create .env file in frontend:
-VITE_API_URL= your backend api
-▶️ Run the app:
-nom run dev
-⚙️ Dependencies
-react, react-dom, axios, bootstrap, framer-motion
-
 ```
+
+#### Frontend environment variables (required)
+
+Create a `.env` file in `frontend/` (see `frontend/.env.example`); never commit it. Vite only exposes variables prefixed with `VITE_`:
+
+```env
+# Required: base URL of the FastAPI backend, with no trailing slash
+VITE_API_URL=http://localhost:8000
+```
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | Yes | Base URL of the FastAPI backend the React app calls. Use `http://localhost:8000` locally, or your deployed backend URL (e.g. `https://skillmatch-ai-api.onrender.com`) in production. |
+
+On Netlify, set `VITE_API_URL` in the site Environment settings and redeploy. Vite bakes env vars in at build time, so restart `npm run dev` locally (or redeploy) after changing them.
+
+```bash
+npm run dev
+```
+
+⚙️ Dependencies: `react`, `react-dom`, `axios`, `bootstrap`, `framer-motion`
 ---
 ### 🌐 Deployment
 ```
@@ -160,7 +193,3 @@ Git
 <p align="center">
  ⭐ If you found this project helpful, don’t forget to **star the repo** and support my journey!  
 </p>
-
-
-
-
