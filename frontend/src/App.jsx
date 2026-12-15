@@ -568,36 +568,25 @@ function App() {
                 {error}
               </div>
             )}
-
-            <motion.div whileHover={{ scale: activeTab === "jobseeker" ? 1.05 : 1 }}>
-              <button
-                type="submit"
-                disabled={loading || activeTab === "recruiter"}
-                style={{
-                  width: "100%",
-                  padding: "12px",
-                  border: "none",
-                  borderRadius: "25px",
-                  background:
-                    activeTab === "recruiter"
-                      ? "rgba(255,255,255,0.1)"
-                      : "linear-gradient(90deg, #00f5d4, #06b6d4, #3b82f6, #9333ea)",
-                  backgroundSize: "300% 300%",
-                  animation: activeTab === "jobseeker" ? "moveGradient 6s infinite alternate" : "none",
-                  color: activeTab === "recruiter" ? "rgba(255,255,255,0.4)" : "black",
-                  fontWeight: 600,
-                  cursor: loading || activeTab === "recruiter" ? "not-allowed" : "pointer",
-                  opacity: loading || activeTab === "recruiter" ? 0.5 : 1,
-                }}
-              >
-                {activeTab === "recruiter" ? (
-                  <>
-                    <span style={{ display: "inline-block", marginRight: "8px" }}>🔒</span>
-                    Coming Soon
-                  </>
-                ) : loading ? (
-                  <>
-                    <span style={{ display: "inline-block", marginRight: "8px" }}>⏳</span>
+            <motion.button
+              type="submit"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              disabled={loading}
+              style={{
+                width: "100%",
+                padding: "12px",
+                border: "none",
+                borderRadius: "10px",
+                background: "linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1)",
+                color: "#000",
+                fontSize: "16px",
+                fontWeight: 600,
+                cursor: loading ? "not-allowed" : "pointer",
+              }}
+            >
+              {loading ? "Analyzing..." : "Analyze Resume"}
+            </motion.button>
                     Analyzing...
                   </>
                 ) : (
