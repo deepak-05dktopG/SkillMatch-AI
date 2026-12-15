@@ -104,17 +104,39 @@ GET  /health      → Server status check
 ---
 
 ### 🎨 Frontend Setup (React + Vite)
-```
+
+**1. Install dependencies:**
+
+```bash
 cd frontend
 npm install
-🧾 Create .env file in frontend:
-VITE_API_URL= your backend api
-▶️ Run the app:
-nom run dev
-⚙️ Dependencies
-react, react-dom, axios, bootstrap, framer-motion
-
 ```
+
+**2. Configure environment variables (required):**
+
+Create `frontend/.env` in the `frontend/` directory (copy the template: `cp .env.example .env` on Mac/Linux, `copy .env.example .env` on Windows):
+
+```env
+# Base URL of the FastAPI backend — no trailing slash and no /api/match suffix
+# Local development:
+VITE_API_URL=http://localhost:8000
+```
+
+| Variable | Required | Where to set | Description |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | Yes | `frontend/.env` locally; Netlify dashboard → Environment variables for the deployed frontend | Base URL the React app uses to call the backend API (e.g. `POST /api/match`). For production set it to `https://skillmatch-ai-api.onrender.com`. |
+
+Notes:
+- Vite only exposes variables prefixed with `VITE_` to the browser, and reads them at startup/build time — restart `npm run dev` after changing `frontend/.env` locally, and redeploy on Netlify after changing the production value.
+- Never put `GEMINI_API_KEY` in `frontend/.env`; it is a server-only secret used by the backend.
+
+**3. Run the app:**
+
+```bash
+npm run dev
+```
+
+⚙️ Dependencies: react, react-dom, axios, bootstrap, framer-motion
 ---
 ### 🌐 Deployment
 ```
@@ -160,7 +182,3 @@ Git
 <p align="center">
  ⭐ If you found this project helpful, don’t forget to **star the repo** and support my journey!  
 </p>
-
-
-
-
